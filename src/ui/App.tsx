@@ -1,7 +1,33 @@
+import { useState } from 'react';
+import { MemberSheet, MobileTabBar } from './components/MobileNav';
+import { ToastContainer } from './components/ToastContainer';
+import { TopBar } from './components/TopBar';
+import { LandingHero } from './pages/LandingHero';
+import { MarketplacePage } from './pages/MarketplacePage';
+import { MentorDeskPage } from './pages/MentorDeskPage';
+import { SessionsPage } from './pages/SessionsPage';
+import { WalletPage } from './pages/WalletPage';
+import { useHashRoute } from './router';
+
 export function App() {
+  const route = useHashRoute();
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+
   return (
-    <main>
-      <h1>SkillSwap</h1>
-    </main>
+    <div className="app-shell">
+      <TopBar route={route} onOpenMobileSheet={() => setMobileSheetOpen(true)} />
+
+      <main className="app-main">
+        {route === 'landing' && <LandingHero />}
+        {route === 'marketplace' && <MarketplacePage />}
+        {route === 'wallet' && <WalletPage />}
+        {route === 'sessions' && <SessionsPage />}
+        {route === 'mentor' && <MentorDeskPage />}
+      </main>
+
+      <MobileTabBar route={route} />
+      <MemberSheet open={mobileSheetOpen} onClose={() => setMobileSheetOpen(false)} />
+      <ToastContainer />
+    </div>
   );
 }
