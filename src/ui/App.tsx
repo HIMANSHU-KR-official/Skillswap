@@ -25,6 +25,10 @@ export function App() {
         {route === 'mentor' && <MentorDeskPage />}
       </main>
 
+      <footer className="app-footer tabular-nums">
+        SkillSwap · Roll no. 2601030114
+      </footer>
+
       <MobileTabBar route={route} />
       <MemberSheet open={mobileSheetOpen} onClose={() => setMobileSheetOpen(false)} />
       <ToastContainer />
