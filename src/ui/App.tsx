@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FlightCoinOverlay } from './components/FlightCoinOverlay';
 import { MemberSheet, MobileTabBar } from './components/MobileNav';
 import { ToastContainer } from './components/ToastContainer';
 import { TopBar } from './components/TopBar';
@@ -17,7 +18,7 @@ export function App() {
     <div className="app-shell">
       <TopBar route={route} onOpenMobileSheet={() => setMobileSheetOpen(true)} />
 
-      <main className="app-main">
+      <main className={route === 'landing' ? 'app-main app-main--landing' : 'app-main'}>
         {route === 'landing' && <LandingHero />}
         {route === 'marketplace' && <MarketplacePage />}
         {route === 'wallet' && <WalletPage />}
@@ -31,6 +32,7 @@ export function App() {
 
       <MobileTabBar route={route} />
       <MemberSheet open={mobileSheetOpen} onClose={() => setMobileSheetOpen(false)} />
+      <FlightCoinOverlay />
       <ToastContainer />
     </div>
   );

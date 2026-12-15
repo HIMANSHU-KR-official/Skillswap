@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getAverageRating, getOpenSlots, type Booking, type Offer } from '../../engine';
 import { selectBalance, useSkillSwapStore } from '../../store/useSkillSwapStore';
+import { triggerCoinFlight } from '../coinFlight';
 import { formatSlot } from '../formatTime';
 
 interface OfferDetailDialogProps {
@@ -46,6 +47,8 @@ export function OfferDetailDialog({ offer, onClose }: OfferDetailDialogProps) {
   const [confirmed, setConfirmed] = useState<ConfirmedSummary | null>(null);
 
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const bookBtnRef = useRef<HTMLButtonElement | null>(null);
+  const slotButtonRefs = useRef(new Map<string, HTMLButtonElement>());
   const nowMs = Date.now();
 
   const isOwnOffer = offer ? offer.mentorId === currentMemberId : false;
@@ -94,11 +97,14 @@ export function OfferDetailDialog({ offer, onClose }: OfferDetailDialogProps) {
 
   const handleBook = () => {
     if (!selectedSlotId) return;
+    const sourceEl =
+      slotButtonRefs.current.get(selectedSlotId) ?? bookBtnRef.current;
     const res = book(offer.id, selectedSlotId);
     if (!res.ok) {
       setInlineError(res.error);
       return;
     }
+    triggerCoinFlight(sourceEl);
     const updatedState = useSkillSwapStore.getState().appState;
     setInlineError(null);
     setConfirmed({
@@ -198,6 +204,13 @@ export function OfferDetailDialog({ offer, onClose }: OfferDetailDialogProps) {
                   <li key={slot.id}>
                     {canSelect ? (
                       <button
+                        ref={(el) => {
+                          if (el) {
+                            slotButtonRefs.current.set(slot.id, el);
+                          } else {
+                            slotButtonRefs.current.delete(slot.id);
+                          }
+                        }}
                         type="button"
                         className={`slot-row slot-row--selectable ${
                           isSelected ? 'slot-row--selected' : ''
@@ -248,6 +261,7 @@ export function OfferDetailDialog({ offer, onClose }: OfferDetailDialogProps) {
                   Cancel
                 </button>
                 <button
+                  ref={bookBtnRef}
                   type="button"
                   className="btn btn-primary"
                   disabled={!selectedSlotId || openCount === 0}

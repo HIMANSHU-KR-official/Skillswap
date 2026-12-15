@@ -1,12 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { checkIntegrity, type LedgerEntry } from '../../engine';
 import {
   selectBalance,
   selectLedger,
   useSkillSwapStore,
 } from '../../store/useSkillSwapStore';
+import { CanvasErrorBoundary } from '../3d/CanvasErrorBoundary';
+import { CoinFallback } from '../3d/CoinFallback';
+import { useSceneEnvironment } from '../3d/webglSupport';
 import { formatDateTime } from '../formatTime';
 import { getRouteHash } from '../router';
+
+const WalletCoinCanvas = lazy(() => import('../3d/WalletCoinCanvas'));
 
 function useTweenedNumber(
   target: number,
@@ -88,11 +93,26 @@ function amountClass(amount: number): string {
 export function WalletPage() {
   const appState = useSkillSwapStore((s) => s.appState);
   const currentMemberId = useSkillSwapStore((s) => s.currentMemberId);
+  const { canRender3D, reducedMotion } = useSceneEnvironment();
 
   const balance = selectBalance(appState, currentMemberId);
   const displayedBalance = useTweenedNumber(balance, 400, currentMemberId);
   const ledger = selectLedger(currentMemberId, appState);
   const integrity = checkIntegrity(appState);
+
+  const [reacting, setReacting] = useState(false);
+  const prevBalanceRef = useRef({ memberId: currentMemberId, balance });
+
+  useEffect(() => {
+    const prev = prevBalanceRef.current;
+    if (prev.memberId === currentMemberId && prev.balance !== balance && !reducedMotion) {
+      setReacting(true);
+      const timer = window.setTimeout(() => setReacting(false), 450);
+      prevBalanceRef.current = { memberId: currentMemberId, balance };
+      return () => window.clearTimeout(timer);
+    }
+    prevBalanceRef.current = { memberId: currentMemberId, balance };
+  }, [balance, currentMemberId, reducedMotion]);
 
   const memberIntegrityOk =
     Boolean(integrity.perMember[currentMemberId]) && integrity.ok;
@@ -105,6 +125,8 @@ export function WalletPage() {
     const offer = booking ? offerById.get(booking.offerId) : undefined;
     return offer ? offer.title : entry.note;
   };
+
+  const coinFallback = <CoinFallback variant="wallet" reacting={reacting} />;
 
   return (
     <section aria-labelledby="wallet-heading">
@@ -119,9 +141,16 @@ export function WalletPage() {
 
       <div className="wallet-hero-card">
         <div className="wallet-balance-group">
-          <div className="wallet-coin-mark" aria-hidden="true">
-            <span className="wallet-coin-hand-a" />
-            <span className="wallet-coin-hand-b" />
+          <div className="wallet-coin-slot">
+            {canRender3D ? (
+              <CanvasErrorBoundary fallback={coinFallback}>
+                <Suspense fallback={coinFallback}>
+                  <WalletCoinCanvas balance={balance} />
+                </Suspense>
+              </CanvasErrorBoundary>
+            ) : (
+              coinFallback
+            )}
           </div>
           <div>
             <p className="wallet-balance-label">Current balance</p>

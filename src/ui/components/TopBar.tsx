@@ -26,9 +26,7 @@ export function TopBar({ route, onOpenMobileSheet }: TopBarProps) {
     <header className="topbar">
       <div className="topbar-inner">
         <a href={getRouteHash('landing')} className="brand-link">
-          <span className="brand-mark" aria-hidden="true">
-            <span className="balance-dot" />
-          </span>
+          <span className="brand-mark" aria-hidden="true" />
           <span>SkillSwap</span>
         </a>
 
@@ -46,8 +44,11 @@ export function TopBar({ route, onOpenMobileSheet }: TopBarProps) {
         </nav>
 
         <div className="topbar-controls">
-          <span className="balance-badge tabular-nums" aria-label={`Balance: ${balance} credits`}>
-            <span className="balance-dot" aria-hidden="true" />
+          <span
+            className="balance-badge tabular-nums"
+            data-wallet-target="desktop"
+            aria-label={`Balance: ${balance} credits`}
+          >
             {balance} {balance === 1 ? 'credit' : 'credits'}
           </span>
 
@@ -73,8 +74,11 @@ export function TopBar({ route, onOpenMobileSheet }: TopBarProps) {
         </div>
 
         <div className="topbar-mobile-actions">
-          <span className="balance-badge tabular-nums" aria-label={`Balance: ${balance} credits`}>
-            <span className="balance-dot" aria-hidden="true" />
+          <span
+            className="balance-badge tabular-nums"
+            data-wallet-target="mobile"
+            aria-label={`Balance: ${balance} credits`}
+          >
             {balance} cr
           </span>
           <button

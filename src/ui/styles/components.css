@@ -20,6 +20,13 @@
   }
 }
 
+.app-main--landing {
+  max-width: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 /* Top bar */
 .topbar {
   position: sticky;
@@ -59,8 +66,8 @@
 }
 
 .brand-mark {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   border: 2px solid var(--brass);
   display: inline-flex;
@@ -73,7 +80,7 @@
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .desktop-nav {
     display: flex;
     align-items: center;
@@ -113,7 +120,7 @@
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .topbar-controls {
     display: flex;
     align-items: center;
@@ -127,7 +134,7 @@
   gap: 0.5rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .topbar-mobile-actions {
     display: none;
   }
@@ -247,7 +254,7 @@
   grid-template-columns: repeat(4, 1fr);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .mobile-tabbar {
     display: none;
   }
@@ -270,20 +277,60 @@
   background-color: var(--surface-quiet);
 }
 
-/* Landing Hero */
-.hero-section {
+/* Landing Hero (full-bleed) */
+.hero-bleed {
+  position: relative;
+  flex: 1;
   min-height: calc(100dvh - 8rem);
-  display: grid;
-  grid-template-columns: 1fr;
+  width: 100%;
+  display: flex;
   align-items: center;
-  gap: 2.5rem;
-  padding: 1.5rem 0 2rem;
+  overflow: hidden;
+}
+
+.hero-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-canvas-host {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-fallback-wrap {
+  width: 100%;
+  height: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  opacity: 0.9;
 }
 
 @media (min-width: 900px) {
-  .hero-section {
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 3rem;
+  .hero-fallback-wrap {
+    align-items: center;
+    padding-right: 4rem;
+  }
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+@media (min-width: 768px) {
+  .hero-inner {
+    padding: 3rem 1.5rem;
   }
 }
 
@@ -292,6 +339,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 1.25rem;
+  max-width: 34rem;
 }
 
 .roll-pill {
@@ -317,12 +365,6 @@
   font-size: var(--text-lg);
   color: var(--muted);
   max-width: 44ch;
-}
-
-.hero-visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* Flat brass CSS clock-face coin placeholder */
@@ -913,7 +955,7 @@
   font-size: var(--text-xs);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .app-footer {
     padding: 1.25rem 1.5rem 2rem;
   }
@@ -939,10 +981,24 @@
   gap: 1.125rem;
 }
 
+.wallet-coin-slot {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wallet-coin-canvas {
+  width: 88px;
+  height: 88px;
+}
+
 .wallet-coin-mark {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   flex-shrink: 0;
   background-color: var(--brass);
@@ -951,6 +1007,56 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 350ms ease-out;
+}
+
+.wallet-coin-mark--react {
+  transform: scale(1.12) rotate(18deg);
+}
+
+.wallet-coin-hub {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--ink);
+  border: 1.5px solid var(--paper);
+  z-index: 2;
+}
+
+/* Booking coin flight overlay */
+.flight-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.flying-coin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--brass);
+  border: 2px solid color-mix(in srgb, var(--brass) 65%, var(--ink));
+  box-shadow: inset 0 0 0 3px var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flying-coin-hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 2px;
+  height: 7px;
+  margin-left: -1px;
+  background-color: var(--ink);
+  transform-origin: 50% 100%;
+  transform: rotate(35deg);
 }
 
 .wallet-coin-hand-a {
